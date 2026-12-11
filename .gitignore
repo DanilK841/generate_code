@@ -10,3 +10,5 @@ venv/
 *.xlsx
 !dowland.xlsx
 .DS_Store
+local/
+.env

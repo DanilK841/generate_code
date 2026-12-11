@@ -44,18 +44,20 @@ async def handle_document(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     try:
         # Скачиваем файл
+        logger.info("Начинаю обработку файла")
         file = await context.bot.get_file(document.file_id)
         with tempfile.NamedTemporaryFile(delete=False, suffix=".xlsx") as tmp_xlsx:
             await file.download_to_drive(tmp_xlsx.name)
             xlsx_path = tmp_xlsx.name
-
+        logger.info("Файл скачан, начинаю генерацию PDF")
         # Генерируем PDF
         with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp_pdf:
             pdf_path = tmp_pdf.name
 
         generate_pdf(xlsx_path, pdf_path)
-
+        logger.info("PDF сгенерирован, отправляю")
         # Отправляем PDF
+        logger.info("Готовлю PDF для отправки")
         with open(pdf_path, "rb") as pdf_file:
             await update.message.reply_document(
                 document=pdf_file,
