@@ -14,13 +14,13 @@ COL_MAIN_SRC = 1              # колонка B — Этикетка
 COL_BLOCK_SRC = 5             # колонка F — Ячейка
 OUTPUT_PDF = "labels.pdf"
 
-QR_BOX_SIZE = 6
+QR_BOX_SIZE = 10
 QR_BORDER = 2
 LEFT_TEXT_WIDTH = 60      # ширина зоны для текста слева (номер из колонки B)
 BOTTOM_HEIGHT = 100       # высота нижней зоны (основной номер + плашка)
 FONT_PATH = None
-DPI = 150
-LABELS_PER_PAGE = 2
+DPI = 300
+LABELS_PER_PAGE = 5
 PAGE_PADDING = 20
 PAGE_MARGIN = 30
 
