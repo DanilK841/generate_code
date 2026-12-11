@@ -20,7 +20,7 @@ LEFT_TEXT_WIDTH = 60      # ширина зоны для текста слева
 BOTTOM_HEIGHT = 100       # высота нижней зоны (основной номер + плашка)
 FONT_PATH = None
 DPI = 150
-LABELS_PER_PAGE = 5
+LABELS_PER_PAGE = 2
 PAGE_PADDING = 20
 PAGE_MARGIN = 30
 
