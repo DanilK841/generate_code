@@ -208,22 +208,29 @@ def generate_pdf(excel_path: str, output_path: str = None) -> str:
     if not rows:
         raise ValueError("В файле не найдено подходящих данных (проверьте формат и колонки)")
 
-    all_labels = []
-    for i, (main, blk) in enumerate(rows, start=1):
-        print(f">>> этикетка {i}/{len(rows)}", flush=True)
-        logger.info(f"Создаю этикетку {i}/{len(rows)}: {main}")
-        all_labels.append(build_label(main, blk))
-    print(">>> все этикетки созданы", flush=True)
-    logger.info("Все этикетки созданы, собираю страницы")
-
+    # Генерируем этикетки по одной и сразу собираем страницы, не держа всё в памяти
     pages = []
-    for start in range(0, len(all_labels), LABELS_PER_PAGE):
-        chunk = all_labels[start:start + LABELS_PER_PAGE]
-        print(f">>> страница из {len(chunk)} этикеток", flush=True)
-        logger.info(f"Собираю страницу из {len(chunk)} этикеток")
-        pages.append(build_page(chunk))
-    print(f">>> страниц: {len(pages)}, сохраняю", flush=True)
+    current_chunk = []
+    total = len(rows)
+
+    for i, (main, blk) in enumerate(rows, start=1):
+        print(f">>> этикетка {i}/{total}", flush=True)
+        logger.info(f"Создаю этикетку {i}/{total}: {main}")
+        label = build_label(main, blk)
+        current_chunk.append(label)
+
+        # Когда набрали страницу — собираем её и очищаем чанк
+        if len(current_chunk) == LABELS_PER_PAGE or i == total:
+            print(f">>> собираю страницу из {len(current_chunk)} этикеток", flush=True)
+            logger.info(f"Собираю страницу из {len(current_chunk)} этикеток")
+            pages.append(build_page(current_chunk))
+            current_chunk = []  # освобождаем память
+
+    print(f">>> страниц: {len(pages)}, сохраняю PDF", flush=True)
     logger.info(f"Страниц собрано: {len(pages)}, сохраняю PDF")
+
+    if not pages:
+        raise ValueError("Не удалось создать ни одной страницы")
 
     first, rest = pages[0], pages[1:]
     first.save(output_path, "PDF", resolution=DPI,
