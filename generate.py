@@ -1,7 +1,10 @@
 import os
+import logging
 import pandas as pd
 import qrcode
 from PIL import Image, ImageDraw, ImageFont
+
+logger = logging.getLogger(__name__)
 
 # ============ НАСТРОЙКИ ============
 EXCEL_FILE = "dowland.xlsx"
@@ -197,22 +200,36 @@ def generate_pdf(excel_path: str, output_path: str = None) -> str:
     if output_path is None:
         output_path = OUTPUT_PDF
 
+    print(">>> generate_pdf: старт", flush=True)
+    logger.info("Загрузка данных из Excel")
     rows = load_rows(excel_path)
+    print(f">>> generate_pdf: найдено строк {len(rows)}", flush=True)
+    logger.info(f"Найдено строк: {len(rows)}")
     if not rows:
         raise ValueError("В файле не найдено подходящих данных (проверьте формат и колонки)")
 
     all_labels = []
-    for main, blk in rows:
+    for i, (main, blk) in enumerate(rows, start=1):
+        print(f">>> этикетка {i}/{len(rows)}", flush=True)
+        logger.info(f"Создаю этикетку {i}/{len(rows)}: {main}")
         all_labels.append(build_label(main, blk))
+    print(">>> все этикетки созданы", flush=True)
+    logger.info("Все этикетки созданы, собираю страницы")
 
     pages = []
     for start in range(0, len(all_labels), LABELS_PER_PAGE):
         chunk = all_labels[start:start + LABELS_PER_PAGE]
+        print(f">>> страница из {len(chunk)} этикеток", flush=True)
+        logger.info(f"Собираю страницу из {len(chunk)} этикеток")
         pages.append(build_page(chunk))
+    print(f">>> страниц: {len(pages)}, сохраняю", flush=True)
+    logger.info(f"Страниц собрано: {len(pages)}, сохраняю PDF")
 
     first, rest = pages[0], pages[1:]
     first.save(output_path, "PDF", resolution=DPI,
                save_all=True, append_images=rest)
+    print(">>> PDF сохранён", flush=True)
+    logger.info("PDF сохранён")
     return output_path
 
 
